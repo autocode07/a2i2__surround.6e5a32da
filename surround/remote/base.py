@@ -96,20 +96,27 @@ class BaseRemote():
         project_name = self.get_project_name()
         if project_name is None:
             return self.message
-
-        path_to_local_file = Path(os.path.join(add_to, key))
+    
         path_to_remote = self.get_path_to_remote(add_to)
         if path_to_remote is None:
             return self.message
-
-        # Append filename
-        path_to_remote_file = os.path.join(path_to_remote, project_name, key)
-        if Path(path_to_local_file).is_file() or Path(path_to_remote_file).is_file():
-            self.write_config(add_to, ".surround/config.yaml", key)
-            self.add_message("info: file added successfully", False)
-        else:
-            self.add_message("error: " + key + " not found.", False)
-
+    
+        if not self.file_exists_locally(key, False):
+            self.add_message("error: " + key + " does not exist")
+            return self.message
+    
+        # Check if file is already added to this remote
+        existing_files = self.read_all_from_local_config(add_to)
+        if existing_files and key in existing_files:
+            self.add_message("info: " + key + " already added to " + add_to)
+            return self.message
+    
+        # Add file to local config
+        config_file = ".surround/config.yaml"
+        os.makedirs(".surround", exist_ok=True)
+        self.write_config(add_to, config_file, key)
+    
+        self.add_message("success: " + key + " added to " + add_to)
         return self.message
 
     def pull(self, what_to_pull, key=None):
