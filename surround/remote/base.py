@@ -27,8 +27,7 @@ class BaseRemote():
         """
 
         if os.path.exists(file_):
-            with open(file_, "r") as f:
-                read_config = yaml.safe_load(f) or {}
+            pass
         else:
             read_config = {}
 
